@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/compliance-framework/plugin-github-repositories-dependency-policies/compare/v0.1.3...v0.1.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** bump opa to v1.23.0 ([#15](https://github.com/compliance-framework/plugin-github-repositories-dependency-policies/issues/15)) ([90dc6fd](https://github.com/compliance-framework/plugin-github-repositories-dependency-policies/commit/90dc6fd145cf2a3a4fa844dd45a2092662e611e3))
+
 ## [0.1.3](https://github.com/compliance-framework/plugin-github-repositories-dependency-policies/compare/v0.1.2...v0.1.3) (2026-12-02)
 
 
