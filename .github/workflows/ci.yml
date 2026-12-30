@@ -19,13 +19,53 @@ jobs:
       security-events: write
     secrets: inherit
 
+  # What the plugin sends for each scenario, and what the policies of this commit make of it. The scenarios and the script
+  # are in the plugin's repo, whose CI does the same with the default branch of this one.
+  plugin:
+    name: plugin
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.state == 'closed') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: compliance-framework/plugin-github-repositories
+          path: .plugin
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .plugin/emulator/go.mod
+          cache-dependency-path: .plugin/**/go.sum
+      # harness-policy is only in the archive of the release. harness refuses one of another version.
+      - name: Install the harness that the plugin names
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(go -C .plugin/emulator list -m -f '{{.Version}}' github.com/compliance-framework/ccf-plugin-harness)
+          archive="ccf-plugin-harness_${version#v}_linux_amd64.tar.gz"
+          mkdir "$RUNNER_TEMP/harness"
+          cd "$RUNNER_TEMP/harness"
+          gh release download "$version" --repo compliance-framework/ccf-plugin-harness --pattern "$archive" --pattern '*_checksums.txt'
+          sha256sum --check --strict --ignore-missing ./*_checksums.txt
+          tar -xzf "$archive"
+          echo "$RUNNER_TEMP/harness" >> "$GITHUB_PATH"
+      - name: Check the policies with the plugin
+        run: |
+          echo "plugin-github-repositories at $(git -C .plugin log -1 --format='%H, %s')" | tee -a "$GITHUB_STEP_SUMMARY"
+          .plugin/e2e/policy-check.sh plugin-github-repositories-dependency-policies policies dependency
+
   release-checks:
     uses: compliance-framework/workflows/.github/workflows/release-checks.yml@6d12e24b494b7a81ecc42c0f72ee19e1bb06cde8 # v1.11.1
     permissions:
       contents: read
 
   notify:
-    needs: [ci, release-checks]
+    needs: [ci, plugin, release-checks]
     if: always()
     uses: compliance-framework/workflows/.github/workflows/notify-failure.yml@6d12e24b494b7a81ecc42c0f72ee19e1bb06cde8 # v1.11.1
     with:
