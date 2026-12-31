@@ -1,0 +1,23 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: gh-repo-dependency-license-allowed-unreadable
+  description: GitHub refuses the repository of the dependency
+extends: baseline
+faults:
+  - { kind: status, op: repos/get, status: 403, where: { repo: lib } }
+state:
+  licence_file:
+  - key: upstream/lib/LICENSE
+    merge:
+      license:
+        key: sspl-1.0
+        name: Server Side Public License
+        spdx_id: SSPL-1.0
+check:
+  id: gh_repo_dependency_license_allowed
+  outcome: skip
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib

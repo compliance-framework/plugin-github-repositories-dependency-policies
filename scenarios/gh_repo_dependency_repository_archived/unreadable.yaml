@@ -1,0 +1,20 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: gh-repo-dependency-repository-archived-unreadable
+  description: GitHub refuses the repository of the dependency
+extends: baseline
+faults:
+  - { kind: status, op: repos/get, status: 403, where: { repo: lib } }
+state:
+  repository:
+  - key: upstream/lib
+    merge:
+      archived: true
+check:
+  id: gh_repo_dependency_repository_archived
+  outcome: skip
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib
