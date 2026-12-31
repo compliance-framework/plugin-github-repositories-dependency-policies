@@ -10,6 +10,7 @@ state: {}
 check:
   id: gh_repo_dependency_health_unknown
   outcome: fail
+  agent: fails
   subject:
     organization: example-org
     repository: app

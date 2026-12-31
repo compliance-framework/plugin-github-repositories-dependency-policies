@@ -13,6 +13,7 @@ state:
 check:
   id: gh_repo_dependency_sbom_available
   outcome: skip
+  agent: fails
   subject:
     organization: example-org
     repository: app
