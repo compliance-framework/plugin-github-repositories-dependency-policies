@@ -1,0 +1,34 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: gh-repo-dependency-pr-staleness-unreadable
+  description: GitHub refuses the repository of the dependency
+extends: baseline
+faults:
+  - { kind: status, op: repos/get, status: 403, where: { repo: lib } }
+state:
+  issue:
+  - key: upstream/lib/2
+    merge:
+      created_at:
+        $ago: 1224h
+      updated_at:
+        $ago: 480h
+      closed_at:
+        $ago: 480h
+  pull:
+  - key: upstream/lib/2
+    merge:
+      created_at:
+        $ago: 1224h
+      updated_at:
+        $ago: 480h
+      closed_at:
+        $ago: 480h
+check:
+  id: gh_repo_dependency_pr_staleness
+  outcome: skip
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib

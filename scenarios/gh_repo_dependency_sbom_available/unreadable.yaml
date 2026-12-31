@@ -1,0 +1,19 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: gh-repo-dependency-sbom-available-unreadable
+  description: GitHub refuses the repository of the dependency
+extends: baseline
+faults:
+  - { kind: status, op: repos/get, status: 403, where: { repo: lib } }
+state:
+  sbom:
+  - key: upstream/lib/main
+    remove: true
+check:
+  id: gh_repo_dependency_sbom_available
+  outcome: skip
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib

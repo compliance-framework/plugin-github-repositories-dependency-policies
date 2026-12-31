@@ -1,0 +1,16 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: gh-repo-dependency-health-unknown-unreadable
+  description: GitHub refuses the repository of the dependency, and this policy is there to say so
+extends: baseline
+faults:
+  - { kind: status, op: repos/get, status: 403, where: { repo: lib } }
+state: {}
+check:
+  id: gh_repo_dependency_health_unknown
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app
+    dependency: golang.org/x/mod

@@ -1,0 +1,51 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: gh-repo-dependency-activity-stale-unreadable
+  description: GitHub refuses the repository of the dependency
+extends: baseline
+faults:
+  - { kind: status, op: repos/get, status: 403, where: { repo: lib } }
+state:
+  release:
+  - key: upstream/lib/v1.2.3
+    merge:
+      created_at:
+        $ago: 8808h
+      published_at:
+        $ago: 8808h
+  commit:
+  - key: upstream/lib/4444444444444444444444444444444444444444
+    merge:
+      commit:
+        author:
+          date:
+            $ago: 4368h
+        committer:
+          date:
+            $ago: 4368h
+  - key: upstream/lib/1777777777777777777777777777777777777777
+    merge:
+      commit:
+        author:
+          date:
+            $ago: 4608h
+        committer:
+          date:
+            $ago: 4608h
+  - key: upstream/lib/2777777777777777777777777777777777777777
+    merge:
+      commit:
+        author:
+          date:
+            $ago: 4608h
+        committer:
+          date:
+            $ago: 4608h
+check:
+  id: gh_repo_dependency_activity_stale
+  outcome: skip
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib
