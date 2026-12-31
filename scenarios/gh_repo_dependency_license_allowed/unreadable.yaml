@@ -17,6 +17,7 @@ state:
 check:
   id: gh_repo_dependency_license_allowed
   outcome: skip
+  agent: fails
   subject:
     organization: example-org
     repository: app

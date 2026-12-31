@@ -14,6 +14,7 @@ state:
 check:
   id: gh_repo_dependency_repository_archived
   outcome: skip
+  agent: fails
   subject:
     organization: example-org
     repository: app

@@ -28,6 +28,7 @@ state:
 check:
   id: gh_repo_dependency_pr_staleness
   outcome: skip
+  agent: fails
   subject:
     organization: example-org
     repository: app
